@@ -16,6 +16,7 @@ ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
 require_once(__DIR__ . '/../vendor/autoload.php');
+$composer = dirname(__DIR__, 1) . '/bin/composer.phar';
 
 use ComposerBundler\Router;
 
