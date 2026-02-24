@@ -28,7 +28,8 @@ class Bundler
 
         $this->data = $data;
         $this->tmpDir = '/tmp';
-        $this->composerBin = $this->detectComposer();
+        global $composer;
+        $this->composerBin = PHP_BINARY . ' ' . escapeshellarg($composer);
 
         if (!is_dir($this->tmpDir)) {
             mkdir($this->tmpDir, 0777, true);
@@ -50,7 +51,9 @@ class Bundler
         }
         file_put_contents($destination . '/composer.json', trim($json));
 
-        $cmd = escapeshellcmd($this->composerBin) . ' install -d ' . escapeshellarg($destination) . ' 2>&1';
+        $cmd = escapeshellcmd($this->composerBin) . ' install -d ' . $destination . ' 2>&1';
+        passthru($cmd, $exitCode);
+
         $output = shell_exec($cmd);
         if (!$output || strpos($output, 'Problem') !== false) {
             echo json_encode(['error' => $output ?: 'Composer failed without output']);
@@ -59,6 +62,7 @@ class Bundler
 
         $zipPath = $destination . '.zip';
         if ($this->compress($destination, $zipPath)) {
+            ob_clean();
             echo json_encode(['file' => basename($zipPath)]);
             return;
         }
@@ -111,23 +115,5 @@ class Bundler
         header('Content-Length: ' . filesize($path));
         readfile($path);
         exit;
-    }
-
-    /**
-     * Detect Composer binary in the system.
-     *
-     * @return string
-     * @throws \RuntimeException
-     */
-    private function detectComposer(): string
-    {
-        $which = trim(shell_exec('which composer 2>/dev/null'));
-        if ($which && is_executable($which)) {
-            return $which;
-        }
-
-        throw new \RuntimeException(
-            "Composer binary not found. Please install Composer or provide its path."
-        );
     }
 }
