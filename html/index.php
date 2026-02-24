@@ -15,8 +15,15 @@ ini_set('display_errors', 1);
 ini_set('display_startup_errors', 1);
 error_reporting(E_ALL);
 
-require_once(__DIR__ . '/../vendor/autoload.php');
 $composer = dirname(__DIR__, 1) . '/bin/composer.phar';
+if(!file_exists(__DIR__ . '/../vendor/autoload.php')) {
+    $cmd = PHP_BINARY . ' ' . escapeshellarg($composer) . ' install';
+    exec($cmd, $output, $exitCode);
+    if ($exitCode !== 0) {
+        die("Failed to install dependencies: " . implode("\n", $output));
+    }
+}
+require_once(__DIR__ . '/../vendor/autoload.php');
 
 use ComposerBundler\Router;
 
