@@ -54,9 +54,6 @@ class Bundler
         $cmd = escapeshellcmd($this->composerBin) . ' install -d ' . $destination . ' 2>&1';
         passthru($cmd, $exitCode);
 
-        if ($exitCode !== 0) {
-            throw new RuntimeException('Composer failed');
-        }
         $output = shell_exec($cmd);
         if (!$output || strpos($output, 'Problem') !== false) {
             echo json_encode(['error' => $output ?: 'Composer failed without output']);
